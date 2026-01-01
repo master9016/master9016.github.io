@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}  {% block title %}About Us{% endblock title %}
+
+{% block body %}
+<div class="container-fluid px-0">
+    <div class="p-5 mb-4 bg-light rounded-3 shadow-sm text-center" 
+         style="background: url('https://images.unsplash.com/photo-1576506295286-5cda18df43c7?w=1600') no-repeat center center; background-size: cover; color: white; height: 400px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+        <h1 class="display-3 fw-bold bg-dark bg-opacity-50 px-4 py-2">The Taste of India</h1>
+        <p class="fs-4 bg-dark bg-opacity-50 px-3">Sharing happiness one scoop at a time since 2025.</p>
+    </div>
+
+    <div class="container my-5">
+        <div class="row featurette d-flex justify-content-center align-items-center">
+            <div class="col-md-7">
+                <h2 class="featurette-heading fw-normal lh-1">Our Journey <span class="text-muted">It’s Sweet!</span></h2>
+                <p class="lead my-4">Amul Ice Cream has been a household name for decades. We believe in providing the highest quality dairy products made with 100% natural milk. Our ice creams are crafted with love and the finest ingredients to ensure every bite is a celebration.</p>
+            </div>
+            <div class="col-md-5">
+<img src="{% static 'img1.1.png' %}" class="img-fluid mx-auto rounded shadow" alt="Ice Cream Bowl">            </div>
+        </div>
+
+        <hr class="featurette-divider my-5">
+
+        <div class="row text-center">
+            <div class="col-lg-4">
+                <div class="p-3 shadow rounded bg-white">
+                    <i class="fas fa-certificate fa-3x mb-3 text-warning"></i>
+                    <h2 class="fw-normal">Quality</h2>
+                    <p>We use only 100% real milk, no vegetable fats or oils. Pure bliss in every scoop.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-3 shadow rounded bg-white">
+                    <i class="fas fa-truck fa-3x mb-3 text-primary"></i>
+                    <h2 class="fw-normal">Fast Delivery</h2>
+                    <p>Get your favorite flavors delivered to your doorstep before they even think about melting.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-3 shadow rounded bg-white">
+                    <i class="fas fa-heart fa-3x mb-3 text-danger"></i>
+                    <h2 class="fw-normal">Love</h2>
+                    <p>Loved by millions of families across India for generations. Taste the tradition.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock body %}

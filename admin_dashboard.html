@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock title %}
+
+{% block body %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">🏪 Business Analytics Dashboard</h2>
+
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm border-0 rounded-4">
+                <div class="card-body text-center p-4">
+                    <h6>Today's Sales</h6>
+                    <h2 class="fw-bold">₹{{ today_sales }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm border-0 rounded-4">
+                <div class="card-body text-center p-4">
+                    <h6>Total Orders</h6>
+                    <h2 class="fw-bold">{{ total_orders }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark shadow-sm border-0 rounded-4">
+                <div class="card-body text-center p-4">
+                    <h6>Pending Orders</h6>
+                    <h2 class="fw-bold">{{ pending_orders }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white fw-bold py-3">🔥 Top Selling Flavors</div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead><tr><th>Ice Cream</th><th>Qty Sold</th></tr></thead>
+                        <tbody>
+                            {% for item in top_items %}
+                            <tr>
+                                <td>{{ item.product__name }}</td>
+                                <td><span class="badge bg-info">{{ item.total_qty }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white fw-bold py-3">📦 Recent Orders & Delivery Actions</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.user.username }}</td>
+                                    <td>₹{{ order.total_amount }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if order.status == 'Delivered' %}bg-success
+                                            {% elif order.status == 'Out for Delivery' %}bg-info
+                                            {% elif order.status == 'Packed' %}bg-dark
+                                            {% else %}bg-warning text-dark{% endif %}">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                  <td class="text-center" id="action-cell-{{ order.id }}">
+    {% if order.status == 'Pending' %}
+        <button onclick="updateStatusAjax('{{ order.id }}', 'Confirmed')" class="btn btn-sm btn-primary">👍 Confirm</button>
+    {% elif order.status == 'Confirmed' %}
+        <button onclick="updateStatusAjax('{{ order.id }}', 'Packed')" class="btn btn-sm btn-dark">📦 Pack Order</button>
+    {% elif order.status == 'Packed' %}
+        <button onclick="updateStatusAjax('{{ order.id }}', 'Out for Delivery')" class="btn btn-sm btn-info text-white">🚚 Ship It</button>
+    {% elif order.status == 'Out for Delivery' %}
+        <button onclick="updateStatusAjax('{{ order.id }}', 'Delivered')" class="btn btn-sm btn-success">✅ Deliver</button>
+    {% else %}
+        <span class="text-muted small fw-bold">Order Completed</span>
+    {% endif %}
+</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function updateStatusAjax(orderId, newStatus) {
+    fetch(`/update-status/${orderId}/${newStatus}/`, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // 1. Pura page reload karne ki jagah bas table ki row update karo
+            // Sabse aacha tareeka hai ki response ke baad page ko halka sa refresh kar dein 
+            // ya fir wahi element update karein. 
+            location.reload(); // AJAX request jayegi, fir refresh hoga. 
+            // Agar bilkul reload nahi chahiye to niche wala logic use karein:
+        }
+    });
+}
+</script>
+{% endblock body %}

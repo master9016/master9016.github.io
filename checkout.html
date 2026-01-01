@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Amul Ice Cream{% endblock title %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-success text-white py-3">
+                    <h3 class="mb-0 text-center fw-bold">Confirm Your Order</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="/checkout/">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <h5 class="text-muted border-bottom pb-2">User Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold small">Username</label>
+                                    <input type="text" class="form-control bg-light" value="{{ request.user.username }}" readonly>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold small">Email</label>
+                                    <input type="email" name="email" class="form-control" value="{{ email }}" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+    <label class="form-label fw-bold text-dark">Delivery Address</label>
+    <textarea 
+        name="address" 
+        class="form-control" 
+        rows="3" 
+        placeholder="Enter your full delivery address here..." 
+        required>{{ default_address }}</textarea> </div>
+                        </div>
+
+                        <div class="mb-4 bg-light p-3 rounded-4 border">
+                            <h5 class="text-muted border-bottom pb-2">Order Summary</h5>
+                            <p class="mb-1 text-dark small"><strong>Items:</strong> {{ items_list }}</p>
+                            <h4 class="text-primary mt-2 fw-bold">Total Bill: ₹{{ total }}</h4>
+                        </div>
+
+                        <div class="card p-4 shadow-sm mb-4 border-0 bg-light rounded-4">
+                            <h5 class="fw-bold mb-4 text-center">How would you like to pay?</h5>
+                            
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="payment_method" id="cod" value="COD" checked onclick="updateUI('COD')">
+                                    <label class="btn btn-outline-success w-100 py-3 rounded-4 fw-bold" for="cod">
+                                        💵 <br> Cash on Delivery
+                                    </label>
+                                </div>
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="payment_method" id="online" value="Online" onclick="updateUI('Online')">
+                                    <label class="btn btn-outline-primary w-100 py-3 rounded-4 fw-bold" for="online">
+                                        📱 <br> UPI / QR Code
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="qr-area" style="display: none;" class="mt-4 text-center">
+                                <div class="p-3 bg-white rounded-4 border">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=bhavikrpanchal79@okhdfcbank&pn=AmulShop&am={{total}}&cu=INR" class="img-fluid border p-2 mb-2 shadow-sm">
+                                    <h5 class="mt-2 fw-bold text-primary">Pay ₹{{ total }}</h5>
+                                    <p class="small text-muted mb-3">Scan with GPay, PhonePe or Paytm</p>
+                                    
+                                    <hr>
+                                    
+                                    <div class="text-start">
+                                        <label class="form-label">Transaction ID (Required for verification)</label>
+                                        <input type="text" name="transaction_id" class="form-control" placeholder="Enter Transaction ID to confirm payment">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm rounded-pill py-3">
+                                Place Order 🍦
+                            </button>
+                            <a href="/cart" class="btn btn-link text-decoration-none text-muted">Back to Cart</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateUI(method) {
+        const qrArea = document.getElementById('qr-area');
+        const utrInput = document.getElementById('utr_field');
+        if(method === 'Online') {
+            qrArea.style.display = 'block';
+            utrInput.required = true;
+        } else {
+            qrArea.style.display = 'none';
+            utrInput.required = false;
+        }
+    }
+</script>
+{% endblock body %}

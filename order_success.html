@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Success - Order Placed{% endblock title %}
+
+{% block body %}
+<div class="container py-5 text-center">
+    <div class="card shadow-lg p-5 border-0 rounded-4 mx-auto" style="max-width: 600px;">
+        <div class="mb-4">
+            <h1 style="font-size: 80px;">🎉</h1>
+        </div>
+        <h2 class="fw-bold text-success">Order Placed Successfully!</h2>
+        <p class="text-muted fs-5">Thank you for shopping with Amul Ice Cream.</p>
+        
+        <div class="bg-light p-4 rounded-4 my-4 border">
+            <h4 class="mb-1 text-dark">Order ID: <span class="text-primary">#{{ order.id }}</span></h4>
+            <p class="mb-0 mt-2">Total Amount Paid: <strong>₹{{ order.total_amount }}</strong></p>
+            <p class="small text-muted mt-2">Payment Method: {{ order.payment_method }}</p>
+        </div>
+
+        <div class="d-grid gap-3">
+            <a href="{% url 'my_orders' %}" class="btn btn-primary btn-lg rounded-pill fw-bold shadow">
+                🔍 Track My Order
+            </a>
+            <a href="/" class="btn btn-outline-secondary rounded-pill">
+                Continue Shopping
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock body %}

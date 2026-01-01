@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home - Amul Ice Cream Shop{% endblock title %}
+
+{% block body %}
+
+{% if not request.GET.search_query and not request.GET.category %}
+<div class="container-fluid p-0 mb-5"> <div id="carouselExample" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+    <div class="carousel-inner" style="max-height: 500px;"> <div class="carousel-item active">
+        <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?q=80&w=1500&h=500&auto=format&fit=crop" class="d-block w-100" style="height:500px; object-fit:cover;">
+        <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.4); border-radius: 15px;">
+          <h2 class="fw-bold text-white">Fresh & Delicious Ice Creams</h2>
+          <p>Made with love and premium ingredients</p>
+        </div>
+      </div>
+
+      <div class="carousel-item">
+        <img src="https://images.unsplash.com/photo-1501443762994-82bd5dace89a?q=80&w=1500&h=500&auto=format&fit=crop" class="d-block w-100" style="height:500px; object-fit:cover;">
+        <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.4); border-radius: 15px;">
+          <h2 class="fw-bold text-white">Discover New Flavours</h2>
+          <p>Made with love & finest ingredients</p>
+        </div>
+      </div>
+
+      <div class="carousel-item">
+        <img src="{% static 'img1.1.png' %}" class="d-block w-100" style="height:500px; object-fit:cover;">
+        <div class="carousel-caption d-none d-md-block" style="background: rgba(0,0,0,0.4); border-radius: 15px;">
+          <h2 class="fw-bold text-white">Premium Quality Assured</h2>
+          <p>The taste of real milk and cream in every bite</p>
+        </div>
+      </div>
+
+    </div>
+    
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</div>
+{% endif %}
+
+<div class="container text-center my-4">
+    <div class="btn-group flex-wrap justify-content-center" role="group">
+        <a href="/" class="btn btn-outline-dark rounded-pill mx-1 mb-2 px-4">All</a>
+        <a href="/?category=Cone" class="btn btn-outline-danger rounded-pill mx-1 mb-2 px-4">Cones 🍦</a>
+        <a href="/?category=Cup" class="btn btn-outline-primary rounded-pill mx-1 mb-2 px-4">Cups 🍨</a>
+        <a href="/?category=Candy" class="btn btn-outline-warning rounded-pill mx-1 mb-2 px-4">Candies 🍭</a>
+        <a href="/?category=Family Pack" class="btn btn-outline-success rounded-pill mx-1 mb-2 px-4">Family Packs 🏠</a>
+    </div>
+</div>
+
+<div class="album py-5 bg-body-tertiary">
+  <div class="container">
+    <h1 class="text-center mb-4">
+      {% if request.GET.search_query %}
+        Search Results for "{{ request.GET.search_query }}"
+      {% elif request.GET.category %}
+        {{ request.GET.category }} Collection
+      {% else %}
+        Select from our range of ice creams
+      {% endif %}
+    </h1>
+
+    {% if request.GET.search_query or request.GET.category %}
+    <div class="text-center mb-5">
+        <a href="/" class="btn btn-outline-secondary rounded-pill px-4">
+            ← Back to All Products
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4">
+      {% for product in products %}
+      <div class="col">
+        <div class="card shadow-sm h-100 border-0 {% if product.stock <= 0 %}opacity-75{% endif %}">
+          <img src="{{ product.image.url }}" class="card-img-top" style="height:250px; object-fit:cover;">
+          
+          <div class="card-body">
+            <h5 class="card-title fw-bold">{{ product.name }}</h5>
+            <p class="card-text text-muted">{{ product.desc|truncatechars:80 }}</p>
+            
+            <div class="mb-2">
+                {% if product.stock > 0 %}
+                    <small class="text-success fw-bold">● In Stock ({{ product.stock }} left)</small>
+                {% else %}
+                    <small class="text-danger fw-bold">● Out of Stock</small>
+                {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <span class="h5 mb-0 text-primary fw-bold">₹{{ product.price }}</span>
+              
+              {% if product.stock > 0 %}
+                <a href="#" 
+                   onclick="addToCart(event, '{{ product.id }}')" 
+                   class="btn btn-success px-4 text-white">
+                   Add to Cart
+                </a>
+              {% else %}
+                <button class="btn btn-danger px-4" disabled style="cursor: not-allowed;">
+                    Sold Out
+                </button>
+              {% endif %}
+              </div>
+          </div>
+        </div>
+      </div>
+      
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <h3 class="text-muted">No ice cream found here! 🍦</h3>
+        <a href="/" class="btn btn-primary mt-3">Show All Products</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+function addToCart(event, productId) {
+    event.preventDefault();
+
+    fetch(`/add-to-cart/${productId}/`, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Response Aaya:", data); // Check karne ke liye
+
+        if (data.status === 'success') {
+            // 1. Navbar badge update
+            document.getElementById('cart-count').innerText = data.cart_count;
+
+            // 2. Floating Bar logic
+            const bar = document.getElementById('cart-float-bar');
+            const countSpan = document.getElementById('float-cart-count');
+
+            if (bar && countSpan) {
+                countSpan.innerText = data.cart_count;
+                bar.style.display = "block"; // Pehle display on karo
+                setTimeout(() => {
+                    bar.classList.add('show'); // Fir animation trigger karo
+                }, 10);
+                console.log("Bar dikhni chahiye!");
+            } else {
+                console.log("Error: Bar ki ID nahi mili!");
+            }
+
+            // 3. Toast logic
+            const toastEl = document.getElementById('liveToast');
+            document.getElementById('toast-msg').innerText = data.message;
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+        }
+    })
+    .catch(error => console.error('Fetch Error:', error));
+}
+</script>
+{% endblock body %}

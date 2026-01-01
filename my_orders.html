@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Orders - Amul Ice Creams{% endblock title %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">My Order History</h2>
+        <a href="/" class="btn btn-outline-primary rounded-pill">Continue Shopping</a>
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="card shadow-sm mb-4 border-0">
+            <div class="card-header bg-white py-3">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <span class="text-muted small text-uppercase fw-bold"><a href="/download-invoice/{{ order.id }}" class="btn btn-sm btn-outline-danger ms-3">
+    PDF Bill 📄
+</a></span> 
+                        <span class="fw-bold text-primary">#{{ order.id }}</span>
+                        <span class="mx-2 text-muted">|</span>
+                        <span class="text-muted small text-uppercase fw-bold">Placed on:</span>
+                        <span class="text-dark">{{ order.date|date:"d M, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <h6 class="text-muted small fw-bold mb-3 border-bottom pb-2">ORDERED ITEMS</h6>
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle">
+                                <thead>
+                                    <tr class="text-muted small">
+                                        <th>Product</th>
+                                        <th class="text-center">Qty</th>
+                                        <th class="text-end">Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.items.all %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% endif %}
+                                                <span class="fw-bold">{{ item.product.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">{{ item.quantity }}</td>
+                                        <td class="text-end fw-bold">₹{{ item.price }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="text-muted small italic">
+                                            Items: {{ order.product_names }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 border-start ps-md-4 mt-3 mt-md-0">
+                        <h6 class="text-muted small fw-bold mb-3 border-bottom pb-2">SHIPPING ADDRESS</h6>
+                        <p class="mb-3 text-dark small">{{ order.address }}</p>
+                        
+                        <div class="bg-light p-3 rounded mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h6 mb-0 text-muted">Total Paid</span>
+                                <span class="h4 mb-0 text-success fw-bold">₹{{ order.total_amount }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-2">
+                            <h6 class="text-muted small fw-bold mb-2 text-uppercase">Current Status</h6>
+                            {% if order.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">⏳ Pending</span>
+                            {% elif order.status == 'Confirmed' %}
+                                <span class="badge bg-info text-white fw-bold px-3 py-2 rounded-pill">✅ Confirmed</span>
+                            {% elif order.status == 'Packed' %}
+                                <span class="badge bg-secondary text-white fw-bold px-3 py-2 rounded-pill">📦 Packed</span>
+                            {% elif order.status == 'Out for Delivery' %}
+                                <span class="badge bg-primary text-white fw-bold px-3 py-2 rounded-pill">🚚 Out for Delivery</span>
+                            {% elif order.status == 'Delivered' %}
+                                <span class="badge bg-success text-white fw-bold px-3 py-2 rounded-pill">🍦 Delivered</span>
+                            {% else %}
+                                <span class="badge bg-dark text-white fw-bold px-3 py-2 rounded-pill">{{ order.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+    {% comment %} <img src="{% static 'empty_cart.png' %}" style="width: 150px; opacity: 0.5;"> {% endcomment %}
+    <h3 class="mt-4 text-muted">You haven't placed any orders yet!</h3>
+    <p class="text-muted">Let's get you something cold and delicious.</p>
+    <a href="/" class="btn btn-success px-5 py-2 mt-2">Order Now</a>
+</div>
+    {% endif %}
+</div>
+
+<style>
+    .card { transition: transform 0.2s; border: 1px solid #eee !important; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important; }
+    .status-badge { font-size: 0.85rem; letter-spacing: 0.5px; }
+    .badge { font-size: 0.9rem; }
+</style>
+{% endblock body %}
